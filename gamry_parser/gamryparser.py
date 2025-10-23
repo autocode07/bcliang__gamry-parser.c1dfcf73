@@ -240,24 +240,76 @@ class GamryParser:
             curve (DataFrame): Table data saved as a pandas Dataframe
 
         """
-        pos = 0
-        curve = fid.readline().strip() + "\n"  # grab header data
-        if len(curve) <= 1:
-            return [], [], pd.DataFrame()
-
-        units = fid.readline().strip().split("\t")
-        cur_line = fid.readline().strip()
-        while not re.search(r"(CURVE|EXPERIMENTABORTED)", cur_line):
-            curve += cur_line + "\n"
+        # Initialize return values
+        keys = []
+        units = []
+        curve = pd.DataFrame()
+    
+        # Read lines until we find a curve header or reach end of file
+        pos = fid.tell()
+        line = fid.readline().strip()
+    
+        # If we've reached end of file, return empty results
+        if not line:
+            return keys, units, curve
+    
+        # Look for curve header (CURVE, ZCURVE, VFPCURVE, EFMCURVE, etc.)
+        while line and not re.search(r"(^|Z|VFP|EFM)CURVE", line):
             pos = fid.tell()
-            cur_line = fid.readline().strip()
-            if fid.tell() == pos:
-                break
-
-        curve = pd.read_csv(StringIO(curve), delimiter="\t", header=0, index_col=0)
-        keys = curve.columns.values.tolist()
-        units = units[1:]
-
+            line = fid.readline().strip()
+            if fid.tell() == pos:  # No more data
+                return keys, units, curve
+    
+        # If no curve found, return empty results
+        if not line or not re.search(r"(^|Z|VFP|EFM)CURVE", line):
+            return keys, units, curve
+    
+        # Parse curve header
+        curve_header = line.split('\t')
+        if len(curve_header) < 3:
+            return keys, units, curve
+        
+        # Extract number of points from curve header
+        try:
+            n_points = int(curve_header[2])
+        except (ValueError, IndexError):
+            return keys, units, curve
+    
+        # Read column headers (keys and units)
+        header_line = fid.readline().strip()
+        if not header_line:
+            return keys, units, curve
+        
+        header_parts = header_line.split('\t')
+    
+        # Skip the units line (second header line)
+        units_line = fid.readline().strip()
+        if not units_line:
+            return keys, units, curve
+        
+        units_parts = units_line.split('\t')
+    
+        # Extract keys and units
+        keys = header_parts
+        units = units_parts
+    
+        # Read data points
+        data_lines = []
+        for _ in range(n_points):
+            data_line = fid.readline().strip()
+            if data_line:
+                data_lines.append(data_line)
+    
+        # Create DataFrame from data
+        if data_lines:
+            # Create a string buffer with header and data
+            csv_data = header_line + '\n' + '\n'.join(data_lines)
+            try:
+                curve = pd.read_csv(StringIO(csv_data), delimiter='\t', header=0, index_col=0)
+            except Exception:
+                # If reading fails, return empty DataFrame
+                curve = pd.DataFrame()
+    
         return keys, units, curve
 
     def read_curves(self) -> list:
