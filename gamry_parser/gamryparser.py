@@ -291,11 +291,11 @@ class GamryParser:
                     if key in nonnumeric_keys:
                         continue
                     elif key == "Pt":
-                        if not is_numeric_dtype(curve.index):
-                            curve.index = curve.index.map(int)
-                    else:
                         if not is_numeric_dtype(curve[key]):
                             curve[key] = curve[key].map(locale.atof)
+                    else:
+                        if not is_numeric_dtype(curve.index):
+                            curve.index = curve.index.map(int)
 
                 if not bool(self._curve_units.items()):
                     exp_type = self._header["TAG"]
