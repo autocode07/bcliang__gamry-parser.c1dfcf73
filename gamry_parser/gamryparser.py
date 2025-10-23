@@ -247,12 +247,6 @@ class GamryParser:
 
         units = fid.readline().strip().split("\t")
         cur_line = fid.readline().strip()
-        while not re.search(r"(CURVE|EXPERIMENTABORTED)", cur_line):
-            curve += cur_line + "\n"
-            pos = fid.tell()
-            cur_line = fid.readline().strip()
-            if fid.tell() == pos:
-                break
 
         curve = pd.read_csv(StringIO(curve), delimiter="\t", header=0, index_col=0)
         keys = curve.columns.values.tolist()
