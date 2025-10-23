@@ -219,7 +219,7 @@ class GamryParser:
                         ocv = f.readline().strip() + "\n"  # grab header data
                         f.readline()  # skip second line of header
                         for _ in range(n_points):
-                            ocv += f.readline().strip() + "\n"
+                            ocv += "\n" + f.readline().strip()
                         ocv = pd.read_csv(
                             StringIO(ocv), delimiter="\t", header=0, index_col=0
                         )
