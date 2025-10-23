@@ -176,56 +176,6 @@ class GamryParser:
         """
 
         pos = 0
-        with open(file=self.fname, mode="r", encoding="utf8", errors="ignore") as f:
-            cur_line = f.readline().split("\t")
-            while not re.search(r"(^|Z|VFP|EFM)CURVE", cur_line[0]):
-                if f.tell() == pos:
-                    break
-
-                pos = f.tell()
-                cur_line = f.readline().strip().split("\t")
-                if len(cur_line[0]) == 0:
-                    pass
-
-                if len(cur_line) > 1:
-                    # data format: key, type, value
-                    if cur_line[1] in ["LABEL", "PSTAT"]:
-                        self._header[cur_line[0]] = cur_line[2]
-                    elif cur_line[1] in ["QUANT", "IQUANT", "POTEN"]:
-                        # locale-friendly alternative to float
-                        self._header[cur_line[0]] = locale.atof(cur_line[2])
-                    elif cur_line[1] in ["IQUANT", "SELECTOR"]:
-                        self._header[cur_line[0]] = int(cur_line[2])
-                    elif cur_line[1] in ["TOGGLE"]:
-                        self._header[cur_line[0]] = cur_line[2] == "T"
-                    elif cur_line[1] == "TWOPARAM":
-                        self._header[cur_line[0]] = {
-                            "enable": cur_line[2] == "T",
-                            # locale-friendly alternative to float
-                            "start": locale.atof(cur_line[3]),
-                            # locale-friendly alternative to float
-                            "finish": locale.atof(cur_line[4]),
-                        }
-                    elif cur_line[0] == "TAG":
-                        self._header["TAG"] = cur_line[1]
-                    elif cur_line[0] == "NOTES":
-                        n_notes = int(cur_line[2])
-                        note = ""
-                        for _ in range(n_notes):
-                            note += f.readline().strip() + "\n"
-                        self._header[cur_line[0]] = note
-                    elif cur_line[0] == "OCVCURVE":
-                        n_points = int(cur_line[2])
-                        ocv = f.readline().strip() + "\n"  # grab header data
-                        f.readline()  # skip second line of header
-                        for _ in range(n_points):
-                            ocv += f.readline().strip() + "\n"
-                        ocv = pd.read_csv(
-                            StringIO(ocv), delimiter="\t", header=0, index_col=0
-                        )
-                        self._ocv = ocv
-
-            self.header_length = f.tell()
 
         return self._header, self.header_length
 
