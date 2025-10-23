@@ -4,8 +4,8 @@ import gamry_parser as parser
 class SquareWaveVoltammetry(parser.GamryParser):
     """Load a Square Wave Voltammetry (SWV) experiment generated in Gamry EXPLAIN format."""
 
-    def load(self, filename: str = None, to_timestamp: bool = None):
-        """save experiment information to \"header\", then save curve data to \"curves\"
+    def load(self, filename: str=None, to_timestamp: bool=None):
+        """save experiment information to "header", then save curve data to "curves"
 
         Args:
             filename (str, optional): file containing VFP600 data. defaults to None.
@@ -13,13 +13,7 @@ class SquareWaveVoltammetry(parser.GamryParser):
             None
 
         """
-        super(SquareWaveVoltammetry, self).load(
-            filename=filename, to_timestamp=to_timestamp
-        )
-        typecheck = self.header.get("TAG", None)
-        assert (
-            typecheck == "SQUARE_WAVE"
-        ), f"The input file does not contain data from a square wave voltammetry experiment (expected type SQUARE_WAVE, found {typecheck})."
+        super().load(filename, to_timestamp)
 
     @property
     def step_size(self):
