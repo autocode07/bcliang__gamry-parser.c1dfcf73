@@ -67,7 +67,6 @@ class GamryParser:
             filename=filename if filename else self.fname,
             to_timestamp=to_timestamp if to_timestamp else self.to_timestamp,
         )
-        self.loaded = False
         assert self.fname is not None, "GamryParser needs to know what file to parse."
         assert os.path.exists(self.fname), "The file '{}' was not found.".format(
             self.fname
